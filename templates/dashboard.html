@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4f0;color:#22252c;font:15px system-ui,sans-serif}
+header{background:#542336;color:#fff;padding:34px 24px 0}header>div,main{max-width:1100px;margin:auto}
+.flag{color:#ffe1ad;font-weight:700}h1{font-size:clamp(26px,4vw,41px);line-height:1.15;max-width:1020px;margin:12px 0 22px}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav a{color:#fff;padding:13px 16px;text-decoration:none;border-radius:7px 7px 0 0}
+nav a:hover,nav [aria-current=page]{background:#f5f4f0;color:#542336}main{padding:28px 24px 44px}section{background:white;border:1px solid #e0dad3;border-radius:12px;padding:22px;margin:0 0 18px}
+h2{font-size:23px;margin:0 0 14px}h3{margin:0 0 8px}p{line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+label{display:block;margin-bottom:5px;font-weight:650}input,select{width:100%;padding:9px;border:1px solid #9c938e;border-radius:6px;background:#fff;color:#242329;font:inherit}
+button,.button{display:inline-block;background:#6b2945;color:#fff;text-decoration:none;border:0;border-radius:6px;padding:10px 15px;font:inherit;cursor:pointer}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.errorlist{color:#98223c;padding-left:17px}
+.score{border-left:5px solid #6b2945;background:#faf0f3}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{text-align:left;border-bottom:1px solid #e6dfda;padding:10px}meter{width:130px;vertical-align:middle;accent-color:#6b2945}
+:focus-visible{outline:2px solid #9b416a;outline-offset:2px}@media(max-width:750px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:430px){.grid{grid-template-columns:1fr}}
+
+body{background:#edebdf;font-family:Arial,Helvetica,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:#edebdf url("{% url 'reference_background' %}") 70% 83%/150% 195% no-repeat}
+header{background:transparent;color:#d72816;padding:22px 10px 0}
+header>div,main{max-width:none}
+h1{text-align:center;font-size:clamp(23px,3.1vw,48px);font-weight:900;line-height:1.13;max-width:96%;margin:0 auto 22px;text-shadow:0 1px 2px #fff}
+.flag{display:block;text-align:center;color:#5d150f;background:#fffbf3e8;font-size:12px;width:max-content;margin:0 auto 9px;padding:3px 8px}
+nav{background:#8a211e;gap:0;border:1px solid #9d3930}
+nav form{margin:0}nav button{font-weight:bold;background:transparent;padding:14px 15px}nav a{color:white;font-size:14px;font-weight:bold;border-radius:0;padding:14px 15px}
+nav a:hover,nav [aria-current=page]{background:#6d1716;color:white;text-decoration:underline}
+main{padding:24px clamp(12px,4vw,66px) 40px}section{background:#fffdfaf5;border:1px solid #ded3cd;border-radius:0;padding:20px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 6px}
+.grid>div{display:grid;grid-template-columns:1fr 1fr;align-items:center;background:#fff6ec}
+.grid label{margin:0;padding:10px 5px;text-align:center;color:#fff7b8;background:#d82714}
+.grid input,.grid select{margin:3px;width:calc(100% - 6px);border-radius:0;padding:6px}
+.grid .errorlist{grid-column:1/-1}
+button,.button{background:#9b201a;border-radius:2px}.score{border-left-color:#b62113}
+.chart-panel{max-width:760px;margin:0 auto}
+.chart-canvas{display:block;width:100%;max-width:640px;height:auto;aspect-ratio:2/1}
+.chart-legend{display:flex;flex-wrap:wrap;gap:14px;padding:0;list-style:none}
+.patient-chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:22px}
+.chart-legend span{display:inline-block;width:11px;height:11px;margin-right:5px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}nav a{font-size:12px;padding:9px}}
+</style>
+</head>
+<body>
+<header><div>
+  <span class="flag">SIMULATED PATIENT DATA</span>
+  <h1>{{ title }}</h1>
+  <nav aria-label="Project screens">
+    {% if user.is_authenticated %}
+      {% if user.is_staff %}
+      <a href="{% url 'training' %}">Browse and Train &amp; Test Data Sets</a>
+      <a href="{% url 'accuracy_chart' %}">View Trained and Tested Accuracy in Bar Chart</a>
+      <a href="{% url 'training' %}#accuracy">View Trained and Tested Accuracy Results</a>
+      <a href="{% url 'provider_ratio' %}">View Cardiac Arrest Type Prediction Ratio</a>
+      <a href="{% url 'remote_users' %}">View All Remote Users</a>
+      {% endif %}
+      <a href="{% url 'prediction' %}">View Prediction of Cardiac Arrest Type</a>
+      <a href="{% url 'download' 'predictions' %}">Download Predicted Data Sets</a>
+      <a href="{% url 'reports' %}">View Individual Prediction Results</a>
+      <a href="{% url 'profile' %}">View Your Profile</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Logout</button></form>
+    {% else %}
+      <a href="{% url 'login' %}">Login</a>
+      <a href="{% url 'register' %}">Register</a>
+    {% endif %}
+  </nav>
+</div></header>
+<main>
+{% if screen == 'login' %}
+<section>
+  <h2>Login</h2>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button>Sign in</button></form>
+  <form method="post" class="actions">{% csrf_token %}
+    <button name="demo_role" value="provider">Continue as Service Provider</button>
+    <button name="demo_role" value="remote-user">Continue as Remote User</button>
+  </form>
+</section>
+{% elif screen == 'register' %}
+<section>
+  <h2>Register a fictional remote user</h2>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button>Register</button></form>
+</section>
+{% elif screen == 'profile' %}
+<section><h2>Your profile</h2><p>{{ user.username }}</p><p>{% if user.is_staff %}Service Provider{% else %}Remote User{% endif %}</p></section>
+{% elif screen == 'users' %}
+<section><h2>Remote users</h2><ul>{% for account in remote_users %}<li>{{ account.username }}</li>{% empty %}<li>No remote users.</li>{% endfor %}</ul></section>
+{% elif screen == 'predict' %}
+<section>
+  <h2>Enter All Details From the Healthcare Data Set</h2>
+  <p>Load one fictional record from Excel or enter one case manually. Select <strong>Predict</strong> to score only the values in this form.</p>
+  <form method="get" class="actions">
+    <label>Patient ID from Excel<input name="case" value="{{ case_query }}" placeholder="PAT-001" maxlength="32" required></label>
+    <button type="submit">Load one patient</button>
+  </form>
+  {% if lookup_error %}<p role="alert" class="errorlist">{{ lookup_error }}</p>{% endif %}
+  <form method="post">{% csrf_token %}{{ form.non_field_errors }}
+    <div class="grid">{% for field in form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}</div>
+    <div class="actions"><button>Predict</button></div>
+  </form>
+</section>
+{% elif screen == 'patient_result' %}
+<section class="score" aria-labelledby="prediction-result">
+  <h2 id="prediction-result">Prediction for {{ result.reference }}</h2>
+  <p>Submitted {{ result.created_at|date:"j M Y, g:i a T" }}</p>
+  <p><strong>{% if result.label %}Positive simulated class{% else %}Negative simulated class{% endif %}</strong> · Logistic Regression</p>
+  <div class="scroll"><table><thead><tr><th>Model</th><th>Simulated class</th></tr></thead><tbody>
+  {% for name, vote in result.votes.items %}<tr><th scope="row">{{ name }}</th><td>{% if vote %}Positive{% else %}Negative{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <div class="actions"><a class="button" href="{% url 'prediction' %}">Enter another fictional case</a></div>
+</section>
+<section aria-labelledby="patient-charts">
+  <h2 id="patient-charts">Charts for {{ result.reference }}</h2>
+  <p>These charts use only the four votes for this submission.</p>
+  <div class="patient-chart-grid">
+    <div>
+      <h3>Pie Chart</h3>
+      <canvas id="patient-pie" class="chart-canvas" width="640" height="320" role="img" aria-label="Positive and negative votes for this case"></canvas>
+      <ul class="chart-legend">
+        <li><span style="background:#b92721"></span>Positive votes: {{ patient_charts.positive }}</li>
+        <li><span style="background:#335695"></span>Negative votes: {{ patient_charts.negative }}</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Line Chart</h3>
+      <canvas id="patient-line" class="chart-canvas" width="640" height="320" role="img" aria-label="Each model's vote for this case"></canvas>
+      <p>The horizontal axis lists the classifiers. The vertical axis shows each classifier’s vote.</p>
+    </div>
+  </div>
+  {{ patient_charts|json_script:"patient-chart-data" }}
+</section>
+{% elif screen == 'train' %}
+<section>
+  <h2>Train classifiers</h2>
+  <p>Use the built-in synthetic dataset or upload a fictional UTF-8 CSV in the same format. Training uses a shared, stratified 80/20 split.</p>
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.non_field_errors }}
+    {{ form.dataset.label_tag }}{{ form.dataset }}{{ form.dataset.errors }}
+    <div class="actions"><button>Train all four models</button><a class="button" href="{% url 'download' 'sample' %}">Download sample dataset</a></div>
+  </form>
+</section>
+<section id="accuracy">
+  <h2>Trained and Tested Data Set Results</h2>
+  {% if state.metrics %}
+  <p>{{ state.source }} · {{ state.test_count }} held-out cases</p>
+  <div class="scroll"><table><thead><tr><th>Classifier</th><th>Accuracy</th><th>Precision</th><th>Sensitivity</th><th>Specificity</th></tr></thead><tbody>
+  {% for name, result in state.metrics.items %}
+  <tr><th scope="row">{{ name }}</th><td><meter min="0" max="100" value="{{ result.accuracy }}"></meter> {{ result.accuracy }}%</td><td>{{ result.precision }}%</td><td>{{ result.sensitivity }}%</td><td>{{ result.specificity }}%</td></tr>
+  {% endfor %}
+  </tbody></table></div>
+  {% else %}<p>Train the models to see results.</p>{% endif %}
+</section>
+{% elif screen == 'provider_ratio' %}
+<section>
+  <h2>Provider prediction ratios</h2>
+  <p>Logistic regression classes across submitted demo cases in this training run.</p>
+  {% if patient_charts.positive or patient_charts.negative %}
+  <div class="patient-chart-grid">
+    <div><h3>Pie Chart</h3><canvas id="patient-pie" class="chart-canvas" width="640" height="320" role="img" aria-label="Provider prediction count by class"></canvas></div>
+    <div><h3>Line Chart</h3><canvas id="patient-line" class="chart-canvas" width="640" height="320" role="img" aria-label="Provider prediction count by class"></canvas></div>
+  </div>
+  <p>Positive: {{ patient_charts.positive }}. Negative: {{ patient_charts.negative }}.</p>
+  {{ patient_charts|json_script:"patient-chart-data" }}
+  {% else %}<p>No fictional cases have been submitted in this training run.</p>{% endif %}
+</section>
+{% elif screen == 'accuracy_chart' %}
+<section class="chart-panel">
+  <h2>Trained and Tested Accuracy · Bar Chart</h2>
+  {% for name, result in state.metrics.items %}
+  <p><label for="accuracy-{{ forloop.counter }}">{{ name }}</label>
+     <meter id="accuracy-{{ forloop.counter }}" min="0" max="100" value="{{ result.accuracy }}"></meter> {{ result.accuracy }}%</p>
+  {% empty %}<p>Train the models to see results.</p>{% endfor %}
+</section>
+{% else %}
+<section>
+  <h2>Prediction history</h2>
+  <p>Predictions are kept in memory for the current project session. Restarting resets the history.</p>
+  {% if state.history %}
+  <div class="scroll"><table><thead><tr><th>Case reference</th><th>Logistic Regression result</th></tr></thead><tbody>
+  {% for result in state.history %}<tr><td><a href="{% url 'patient_result' result.id %}">{{ result.reference }}</a></td><td>{% if result.label %}Positive simulated class{% else %}Negative simulated class{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<p>Submit a fictional case to see results here.</p>{% endif %}
+  <div class="actions"><a class="button" href="{% url 'download' 'predictions' %}">Download predictions CSV</a><a class="button" href="{% url 'download' 'metrics' %}">Download model metrics CSV</a></div>
+</section>
+{% endif %}
+</main>
+<script>
+const patientData = document.querySelector('#patient-chart-data');
+if (patientData) {
+  const { positive, negative, models } = JSON.parse(patientData.textContent);
+  const colors = ['#b92721', '#335695'];
+  const pie = document.querySelector('#patient-pie').getContext('2d');
+  let angle = -Math.PI / 2;
+  [positive, negative].forEach((count, index) => {
+    if (!count) return;
+    const end = angle + count / (positive + negative) * Math.PI * 2;
+    pie.fillStyle = colors[index];
+    pie.beginPath();
+    pie.moveTo(320, 160);
+    pie.arc(320, 160, 125, angle, end);
+    pie.closePath();
+    pie.fill();
+    angle = end;
+  });
+
+  const line = document.querySelector('#patient-line').getContext('2d');
+  const provider = models.length === 2;
+  const maxValue = provider ? Math.max(positive, negative, 1) : 1;
+  const pointX = index => 170 + index * 390 / Math.max(models.length - 1, 1);
+  const pointY = value => 234 - 160 * value / maxValue;
+  line.font = '17px Arial';
+  line.fillStyle = '#292223';
+  [0, maxValue].forEach(vote => {
+    const y = pointY(vote);
+    line.strokeStyle = '#ded4cd';
+    line.beginPath();
+    line.moveTo(110, y);
+    line.lineTo(620, y);
+    line.stroke();
+    line.fillText(provider ? String(vote) : vote ? 'Positive' : 'Negative', 12, y + 5);
+  });
+  line.strokeStyle = '#6c211e';
+  line.lineWidth = 3;
+  line.beginPath();
+  models.forEach(([, vote], index) => {
+    if (index === 0) line.moveTo(pointX(index), pointY(vote));
+    else line.lineTo(pointX(index), pointY(vote));
+  });
+  line.stroke();
+  line.textAlign = 'center';
+  models.forEach(([name, vote], index) => {
+    line.fillStyle = colors[provider ? index : vote ? 0 : 1];
+    line.beginPath();
+    line.arc(pointX(index), pointY(vote), 6, 0, Math.PI * 2);
+    line.fill();
+    line.fillStyle = '#292223';
+    line.fillText(name, pointX(index), 280);
+  });
+}
+</script>
+</body></html>
